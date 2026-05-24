@@ -85,3 +85,17 @@ export async function getCloudAgentRun(
   const data = (await res.json()) as { status?: string; result?: string };
   return { status: data.status ?? 'UNKNOWN', result: data.result };
 }
+
+const WORKERS_DEV_URL =
+  /https:\/\/(?:[a-z0-9-]+\.)*[a-z0-9-]+\.workers\.dev(?:\/[^\s)"']*)?/gi;
+
+export function extractWorkersDevUrl(text: string | undefined): string | null {
+  if (!text) return null;
+  const matches = text.match(WORKERS_DEV_URL);
+  if (!matches?.length) return null;
+  return matches[matches.length - 1]!.replace(/\/$/, '');
+}
+
+export function isTerminalRunStatus(status: string): boolean {
+  return ['FINISHED', 'ERROR', 'CANCELLED', 'EXPIRED'].includes(status);
+}

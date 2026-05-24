@@ -98,6 +98,21 @@ export function ProjectPage() {
 
       setCursorAgentUrl(status.cursorAgentUrl);
 
+      setProject((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          mvpUrl: status.mvpUrl ?? prev.mvpUrl,
+          mvpDeployedAt: status.mvpDeployedAt ?? prev.mvpDeployedAt,
+          productionUrl: status.productionUrl ?? prev.productionUrl,
+          productionDeployedAt: status.productionDeployedAt ?? prev.productionDeployedAt,
+        };
+      });
+
+      if (status.status === 'completed' && (status.mvpUrl || status.productionUrl)) {
+        setCursorAgentUrl(null);
+      }
+
     } catch {
 
       /* ignore */
@@ -190,7 +205,7 @@ export function ProjectPage() {
 
       await refresh();
 
-    }, 8000);
+    }, 5000);
 
     return () => clearInterval(timer);
 
@@ -236,7 +251,7 @@ export function ProjectPage() {
 
     if (res.cursorAgentUrl) setCursorAgentUrl(res.cursorAgentUrl);
 
-    if (res.status) setCursorDeployStatus(res.status);
+    setCursorDeployStatus(res.status ?? 'agent_running');
 
   }
 
@@ -548,10 +563,16 @@ export function ProjectPage() {
 
             </a>
 
-            {' '}— the live URL appears here when the agent reports completion.
+            {' '}— the live URL appears below when deploy finishes.
 
           </p>
 
+        )}
+
+        {cursorDeployStatus === 'completed' && (project.mvpUrl || project.productionUrl) && (
+          <p className="wizard-hint" style={{ color: 'var(--px-success)' }}>
+            Deploy complete — live app linked below.
+          </p>
         )}
 
         {(project.mvpUrl || project.productionUrl) && (

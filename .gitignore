@@ -2,6 +2,7 @@
 node_modules/
 node_modules/.cache/
 dist/
+*.tsbuildinfo
 .wrangler/
 .dev.vars
 .cf-credentials.local

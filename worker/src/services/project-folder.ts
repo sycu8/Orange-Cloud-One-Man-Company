@@ -270,6 +270,8 @@ export interface CursorDeployStatusRecord {
   cursorAgentId: string | null;
   cursorRunId: string | null;
   cursorAgentUrl: string | null;
+  workersDevUrl: string | null;
+  deployedAt: string | null;
 }
 
 export async function updateCursorDeployStatus(
@@ -306,6 +308,8 @@ export async function readCursorDeployStatus(
     cursorAgentId: null,
     cursorRunId: null,
     cursorAgentUrl: null,
+    workersDevUrl: null,
+    deployedAt: null,
   };
   const obj = await env.ARTIFACTS.get(cursorStatusKey(projectId));
   if (!obj) return empty;
@@ -320,6 +324,8 @@ export async function readCursorDeployStatus(
       cursorAgentId?: string;
       cursorRunId?: string;
       cursorAgentUrl?: string;
+      workersDevUrl?: string;
+      deployedAt?: string;
     };
     return {
       status: data.status ?? null,
@@ -331,6 +337,8 @@ export async function readCursorDeployStatus(
       cursorAgentId: data.cursorAgentId ?? null,
       cursorRunId: data.cursorRunId ?? null,
       cursorAgentUrl: data.cursorAgentUrl ?? null,
+      workersDevUrl: data.workersDevUrl ?? null,
+      deployedAt: data.deployedAt ?? null,
     };
   } catch {
     return empty;

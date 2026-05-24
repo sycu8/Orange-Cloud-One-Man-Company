@@ -310,6 +310,12 @@ export const api = {
       cursorAgentId: string | null;
       cursorRunId: string | null;
       cursorAgentUrl: string | null;
+      workersDevUrl: string | null;
+      deployedAt: string | null;
+      mvpUrl: string | null;
+      mvpDeployedAt: string | null;
+      productionUrl: string | null;
+      productionDeployedAt: string | null;
     }>(`/api/projects/${projectId}/cursor-deploy`),
   deployMvp: (projectId: string) =>
     request<{

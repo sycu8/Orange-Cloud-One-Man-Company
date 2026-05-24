@@ -10,8 +10,9 @@ import {
   type CursorDeployMode,
 } from './project-folder.js';
 import { getWorkspaceCursorApiKey } from './cursor-keys.js';
-import { createCloudAgent } from './cursor-agent.js';
+import { createCloudAgent, extractWorkersDevUrl, getCloudAgentRun, isTerminalRunStatus } from './cursor-agent.js';
 import { getCloudflareApiToken } from './cloudflare-keys.js';
+import * as deploymentsDb from '../db/deployments.js';
 import { buildCursorDeployPrompt, buildCursorDeployRule } from './cursor-deploy-payload.js';
 import { mvpScriptName, productionScriptName } from './deploy-script-names.js';
 import { saveDeploymentConfig, type DeploymentConfig } from '../db/deployments.js';
@@ -174,14 +175,73 @@ export async function getCursorDeployStatus(env: Env, projectId: string) {
   const project = await projectsDb.getProject(env.DB, projectId);
   if (!project) throw new AppError('Project not found', 404);
 
-  const record = await readCursorDeployStatus(env, projectId);
+  let record = await readCursorDeployStatus(env, projectId);
+  record = await syncCursorDeployFromRun(env, projectId, record);
+
+  const mvpDeployment = await deploymentsDb.getMvpDeployment(env.DB, projectId);
+  const prodDeployment = await deploymentsDb.getProductionAppDeployment(env.DB, projectId);
+
+  const modeUrl =
+    record.mode === 'production'
+      ? prodDeployment?.workersDevUrl
+      : mvpDeployment?.workersDevUrl;
+
   return {
     projectId,
     projectName: project.name,
     folder: companyFolderPrefix(projectId),
     ...record,
+    workersDevUrl: record.workersDevUrl ?? modeUrl ?? null,
+    deployedAt:
+      record.deployedAt ??
+      (record.mode === 'production' ? prodDeployment?.deployedAt : mvpDeployment?.deployedAt) ??
+      null,
+    mvpUrl: mvpDeployment?.workersDevUrl ?? null,
+    mvpDeployedAt: mvpDeployment?.deployedAt ?? null,
+    productionUrl: prodDeployment?.workersDevUrl ?? null,
+    productionDeployedAt: prodDeployment?.deployedAt ?? null,
     cliCommand: `npm run cursor:deploy -- --project-id=${projectId} --mode=${record.mode ?? 'mvp'}`,
   };
+}
+
+async function syncCursorDeployFromRun(
+  env: Env,
+  projectId: string,
+  record: Awaited<ReturnType<typeof readCursorDeployStatus>>,
+): Promise<Awaited<ReturnType<typeof readCursorDeployStatus>>> {
+  if (record.status === 'completed') return record;
+  if (record.status !== 'agent_running') return record;
+  if (!record.cursorAgentId || !record.cursorRunId || !record.mode || !record.scriptName) {
+    return record;
+  }
+
+  const apiKey = await getWorkspaceCursorApiKey(env);
+  if (!apiKey) return record;
+
+  try {
+    const run = await getCloudAgentRun(apiKey, record.cursorAgentId, record.cursorRunId);
+    if (!isTerminalRunStatus(run.status)) return record;
+
+    const workersDevUrl = extractWorkersDevUrl(run.result);
+    if (workersDevUrl) {
+      await completeCursorDeploy(env, projectId, {
+        mode: record.mode,
+        scriptName: record.scriptName,
+        workersDevUrl,
+        cursorAgentId: record.cursorAgentId,
+        buildSource: 'cursor',
+      });
+      return readCursorDeployStatus(env, projectId);
+    }
+
+    await updateCursorDeployStatus(env, projectId, {
+      status: run.status === 'FINISHED' ? 'finished_no_url' : 'failed',
+    });
+    return readCursorDeployStatus(env, projectId);
+  } catch (error) {
+    console.error('Cursor run poll failed', error);
+    return record;
+  }
 }
 
 export async function completeCursorDeploy(
@@ -194,6 +254,14 @@ export async function completeCursorDeploy(
 
   if (!input.workersDevUrl?.startsWith('https://')) {
     throw new AppError('workersDevUrl must be a valid https URL', 400, 'validation_error');
+  }
+
+  const existingStatus = await readCursorDeployStatus(env, projectId);
+  if (
+    existingStatus.status === 'completed' &&
+    existingStatus.workersDevUrl === input.workersDevUrl
+  ) {
+    return { ok: true, workersDevUrl: input.workersDevUrl, scriptName: input.scriptName };
   }
 
   const expectedScript =
@@ -230,6 +298,8 @@ export async function completeCursorDeploy(
     status: 'completed',
     mode: input.mode,
     scriptName: input.scriptName,
+    workersDevUrl: input.workersDevUrl,
+    deployedAt,
   });
 
   await saveArtifact(env, {
