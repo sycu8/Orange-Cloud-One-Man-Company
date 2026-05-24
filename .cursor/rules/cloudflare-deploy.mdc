@@ -1,0 +1,14 @@
+---
+description: Cloudflare deployment credentials and wrangler usage
+alwaysApply: true
+---
+
+When running Wrangler or Cloudflare deploy commands for One Man Company:
+
+1. Source credentials: `source scripts/load-omc-secrets.sh` (loads `~/.config/omc/cloudflare.env` + `openai.env`).
+2. Sync Worker secrets (ZTNA-independent, used by queue + deploy): `npm run secrets:sync`
+3. Never commit API tokens, account IDs, or secrets to the repository.
+4. Use `worker/.dev.vars` for local-only dev overrides.
+5. Run deploys from `worker/` after `npm install` at repo root.
+
+Platform Worker secrets (`OPENAI_API_KEY`, `CLOUDFLARE_API_TOKEN`) take precedence over Settings UI / KV.

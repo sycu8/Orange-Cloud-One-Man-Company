@@ -1,0 +1,137 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "omc-api",
+  "account_id": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "DEFAULT_LLM_PROVIDER": "openai",
+    "OPENAI_MODEL": "gpt-3.5-turbo",
+    "CORS_ORIGIN": "https://one-man-company.pages.dev",
+    "CORS_EXTRA_ORIGINS": "https://your-custom-domain.example.com",
+    "CLOUDFLARE_ACCOUNT_ID": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+    "OPENAI_OAUTH_CLIENT_ID": "REPLACE_WITH_OPENAI_OAUTH_CLIENT_ID",
+    "OPENAI_OAUTH_ISSUER": "https://auth.openai.com",
+    "AI_GATEWAY_ENABLED": "true",
+    "AI_GATEWAY_ID": "default",
+    "ACCESS_ENABLED": "false",
+    "ACCESS_TEAM_DOMAIN": "yourteam.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_WITH_ACCESS_APP_AUD",
+    "ACCESS_BYPASS_PATHS": "/api/health"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "omc-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARTIFACTS",
+      "bucket_name": "omc-artifacts"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "PLANNING_QUEUE",
+        "queue": "omc-planning-jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "omc-planning-jobs",
+        "max_batch_size": 1,
+        "max_retries": 3,
+        "dead_letter_queue": "omc-planning-dlq"
+      }
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PLANNING_COORDINATOR",
+        "class_name": "PlanningCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": ["PlanningCoordinator"]
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "omc-api-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "DEFAULT_LLM_PROVIDER": "openai",
+        "OPENAI_MODEL": "gpt-3.5-turbo",
+        "CORS_ORIGIN": "https://staging.one-man-company.pages.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "omc-db-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "../migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "ARTIFACTS",
+          "bucket_name": "omc-artifacts-staging"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CACHE",
+          "id": "REPLACE_WITH_STAGING_KV_ID"
+        }
+      ]
+    },
+    "production": {
+      "name": "omc-api-production",
+      "vars": {
+        "ENVIRONMENT": "production",
+        "DEFAULT_LLM_PROVIDER": "openai",
+        "OPENAI_MODEL": "gpt-4-turbo",
+        "CORS_ORIGIN": "https://one-man-company.pages.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "omc-db-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "../migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "ARTIFACTS",
+          "bucket_name": "omc-artifacts-production"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CACHE",
+          "id": "REPLACE_WITH_PRODUCTION_KV_ID"
+        }
+      ]
+    }
+  }
+}

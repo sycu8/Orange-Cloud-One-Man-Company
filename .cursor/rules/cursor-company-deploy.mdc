@@ -1,0 +1,20 @@
+---
+description: Deploy a One Man Company project via Cursor SDK after planning artifacts exist
+globs:
+  - "deployments/**"
+  - "scripts/cursor-deploy-project.mjs"
+alwaysApply: false
+---
+
+When the user asks to deploy a company app with Cursor:
+
+1. Ensure planning artifacts exist (`GET /api/projects/:id/folder` or project page).
+2. Set `CURSOR_API_KEY` from https://cursor.com/settings
+3. Source Cloudflare creds: `source scripts/load-cf-env.sh`
+4. Run: `npm run cursor:deploy -- --project-id=<uuid> [--mode=mvp|production]`
+5. Agent builds under `deployments/<projectId>/` and runs `wrangler deploy`.
+6. Report URL via `POST /api/projects/:id/cursor-deploy/complete`
+
+For auto-deploy after planning, start planning with `{ "autoDeploy": true, "deployEngine": "cursor" }`.
+
+Never commit API tokens. Script names use full project UUID: `omc-mvp-<32hex>` / `omc-prod-<32hex>`.

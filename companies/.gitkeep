@@ -1,0 +1,2 @@
+# Per-company artifact folders live in R2 under companies/{projectId}/
+# Synced automatically when planning runs or when you POST /api/projects/:id/sync-folder

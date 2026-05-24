@@ -1,0 +1,32 @@
+{
+  "name": "one-man-company",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multi-agent AI company platform on Cloudflare",
+  "scripts": {
+    "dev": "npm run dev --workspace=@omc/worker & npm run dev --workspace=@omc/web",
+    "dev:worker": "npm run dev --workspace=@omc/worker",
+    "dev:web": "npm run dev --workspace=@omc/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "deploy:staging": "npm run deploy:staging --workspace=@omc/worker",
+    "deploy:production": "npm run deploy:production --workspace=@omc/worker",
+    "secrets:sync": "bash scripts/sync-worker-secrets.sh",
+    "db:migrate:local": "npm run db:migrate:local --workspace=@omc/worker",
+    "db:migrate:staging": "npm run db:migrate:staging --workspace=@omc/worker",
+    "db:migrate:production": "npm run db:migrate:production --workspace=@omc/worker",
+    "cursor:deploy": "node scripts/cursor-deploy-project.mjs",
+    "access:setup": "bash scripts/setup-cloudflare-access.sh"
+  },
+  "devDependencies": {
+    "@cursor/sdk": "^0.1.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "worker",
+    "web"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

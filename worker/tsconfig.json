@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"],
+    "noEmit": true,
+    "paths": {
+      "@omc/shared": ["../packages/shared/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*"]
+}

@@ -1,0 +1,26 @@
+---
+description: Cloudflare Zero Trust Access (ZTNA) for One Man Company — block public access
+globs:
+  - "worker/src/middleware/**"
+  - "worker/src/lib/access-jwt.ts"
+  - "scripts/setup-cloudflare-access.sh"
+alwaysApply: false
+---
+
+When enabling ZTNA for OMC:
+
+1. Run `bash scripts/setup-cloudflare-access.sh` (token needs Zero Trust:Edit).
+2. Set Worker secrets: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ACCESS_ENABLED=true`.
+3. Redeploy Worker from `worker/` with `source scripts/load-cf-env.sh`.
+4. Redeploy Pages so `/api` proxy forwards `Cf-Access-Jwt-Assertion`.
+
+Protected hostnames: your custom domain and Pages URL only.
+
+Do **not** wrap `omc-api.*.workers.dev` in Access — the Pages `/api` proxy calls it server-side without a user session. The Worker enforces JWT on `/api/*` (except `/api/health`) via `ACCESS_ENABLED`.
+
+Default admin: **admin@example.com** only, via **One-time PIN (email OTP)**.
+Override: `OMC_ACCESS_ADMIN_EMAIL=you@example.com ./scripts/setup-cloudflare-access.sh`
+
+Automation/CLI: create an Access **Service Token** and pass `CF-Access-Client-Id` + `CF-Access-Client-Secret` headers.
+
+Never commit Access secrets or disable ZTNA on production without explicit request.

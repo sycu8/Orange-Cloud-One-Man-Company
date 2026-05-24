@@ -1,0 +1,30 @@
+{
+  "name": "@omc/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply omc-db --local",
+    "db:migrate:staging": "wrangler d1 migrations apply omc-db --env staging --remote",
+    "db:migrate:production": "wrangler d1 migrations apply omc-db --env production --remote",
+    "cf:create-d1": "wrangler d1 create omc-db",
+    "cf:create-r2": "wrangler r2 bucket create omc-artifacts",
+    "cf:create-kv": "wrangler kv namespace create OMC_CACHE",
+    "cf:create-queue": "wrangler queues create omc-planning-jobs",
+    "cf:create-vectorize": "wrangler vectorize create omc-memory --dimensions=1536 --metric=cosine"
+  },
+  "dependencies": {
+    "@omc/shared": "*",
+    "hono": "^4.7.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250317.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.14.0"
+  }
+}

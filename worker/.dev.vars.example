@@ -1,0 +1,10 @@
+# Copy to worker/.dev.vars (never commit)
+OPENAI_API_KEY=sk-your-openai-api-key-here
+CURSOR_API_KEY=your_cursor_api_key_here
+
+# Optional — local Cloudflare deploy from Cursor agents:
+# CLOUDFLARE_API_TOKEN=your_cloudflare_api_token_here
+# CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id_here
+
+# Production: prefer Worker secrets (see scripts/*.env.example):
+#   npm run secrets:sync
