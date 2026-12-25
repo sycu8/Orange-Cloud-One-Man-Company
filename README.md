@@ -1,10 +1,14 @@
-# Orange Cloud — One Man Company
+# Orange Cloud · One Man Company
 
-**One Man Company (OMC)** là nền tảng mô phỏng một công ty startup “lean team” trên Cloudflare: founder đưa ý tưởng → nhiều agent AI (CEO, CTO, Dev Lead, DevOps…) tranh luận, lập kế hoạch, sinh artifact → **Cursor Cloud Agent** build và deploy MVP/production lên Workers.
+[**Giới thiệu**](https://orangecloud.vn/projects/one-man-company/) &nbsp; · &nbsp; [Ý tưởng (Idea)](#ý-tưởng-idea) · [Kiến trúc công nghệ](#kiến-trúc-công-nghệ) · [Cài đặt & chạy local](#cài-đặt--chạy-local)
 
-Repo: [github.com/sycu8/Orange-Cloud-One-Man-Company](https://github.com/sycu8/Orange-Cloud-One-Man-Company)
+Từ một ý tưởng sản phẩm, các tác nhân AI cùng lập kế hoạch, viết tài liệu và chia việc để người sáng lập xem lại.
 
----
+A Cloudflare Workers experiment that turns a founder’s product brief into requirements, architecture notes and a backlog with multiple AI agents.
+
+> **Bắt đầu** · Bắt đầu với một vấn đề của khách hàng. Xem lại yêu cầu sản phẩm, kiến trúc và danh sách việc cần làm trước khi chuyển sang triển khai.
+
+Mỗi lần lập kế hoạch tạo ra các tệp Markdown để người sáng lập xem lại. Phần triển khai dùng Cursor Cloud Agent và Cloudflare Workers.
 
 ## Ý tưởng (Idea)
 
